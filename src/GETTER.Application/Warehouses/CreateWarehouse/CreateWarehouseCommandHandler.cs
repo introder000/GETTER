@@ -4,12 +4,22 @@ using GETTER.Domain.Warehouses;
 
 namespace GETTER.Application.Warehouses.CreateWarehouse;
 
+public sealed record CreateWarehouseCommand
+{
+    public string? Name { get; init; }
+    public string? Symbol { get; init; }
+    public WarehouseType Type { get; init; }
+    public bool IsActive { get; init; }
+    public string? Description { get; init; }
+    public string? Address { get; init; }
+}
+
 public sealed class CreateWarehouseCommandHandler
 {
-    private readonly IWarehouseRepository _warehouseRepository;
+    private readonly IWarehouseWriteRepository _warehouseRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CreateWarehouseCommandHandler(IWarehouseRepository warehouseRepository, IUnitOfWork unitOfWork)
+    public CreateWarehouseCommandHandler(IWarehouseWriteRepository warehouseRepository, IUnitOfWork unitOfWork)
     {
         _warehouseRepository = warehouseRepository;
         _unitOfWork = unitOfWork;
@@ -39,6 +49,7 @@ public sealed class CreateWarehouseCommandHandler
         {
             Result<Guid> res = Result<Guid>.Failure(ex.Error);
             return res;
+            
         }
     }
 }

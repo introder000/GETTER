@@ -1,4 +1,6 @@
+using GETTER.Web.Clients;
 using GETTER.Web.Components;
+using System.Buffers.Text;
 
 namespace GETTER.Web
 {
@@ -11,6 +13,14 @@ namespace GETTER.Web
             // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
+
+            builder.Services.AddHttpClient<WarehousesApiClient>(client =>
+            {
+                string baseUrl = builder.Configuration["Api:BaseUrl"]
+                ?? throw new InvalidOperationException("Brak ustawienia Api:BaseUrl.");
+
+                client.BaseAddress = new Uri(baseUrl);
+            });
 
             var app = builder.Build();
 

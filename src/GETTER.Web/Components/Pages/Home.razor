@@ -1,13 +1,28 @@
 ﻿@page "/"
+@using GETTER.Web.Clients
+@inject WarehousesApiClient WarehousesApi
 
 <PageTitle>Magazyny – GETTER</PageTitle>
 
 <div class="page-head">
     <h1>Magazyny</h1>
-    <button type="button" class="btn-primary">Dodaj magazyn</button>
+    <button type="button" class="btn-primary" @onclick='OpenAddDialog'>Dodaj magazyn</button>
+    <button type="button" class="btn-primary" @onclick='Delete'>Usuń zaznaczone</button>
 </div>
 
-@if (_warehouses.Count == 0)
+<Modal Title="@_title" IsOpen="@_isDialogOpen" OnClose="ClosedDialog">
+    <WarehouseForm Model="_formModel" OnCancel="@ClosedDialog" OnSubmit="@HandleSubmit" />
+</Modal>
+
+@if (_error is not null)
+{
+    <p>@_error</p>
+}
+else if (_warehouses is null)
+{
+    <p>Ładowanie...</p>
+}
+else if (_warehouses.Count == 0)
 {
     <p class="empty">Brak magazynów. Dodaj pierwszy magazyn.</p>
 }
@@ -17,6 +32,10 @@ else
         <table class="table">
             <thead>
                 <tr>
+                    <th class="select-col">
+                        <input type="checkbox" aria-label="Zaznacz wszystkie magazyny"
+                               checked="@AllSelected" @onchange="ToggleAll" />
+                    </th>
                     <th>Nazwa</th>
                     <th>Symbol</th>
                     <th>Typ</th>
@@ -25,20 +44,25 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var w in _warehouses)
+                @foreach (var warehouse in _warehouses)
                 {
-                    <tr @key="w.Id">
+                    <tr @key="warehouse.Id">
+                        <td class="select-col">
+                            <input type="checkbox" aria-label="Zaznacz magazyn @warehouse.Name"
+                                   checked="@_selectedIds.Contains(warehouse.Id)"
+                                   @onchange="e => ToggleSelection(warehouse.Id, (bool)e.Value!)" />
+                        </td>
                         <td>
-                            <span class="name">@w.Name</span>
-                            @if (w.Description is not null)
+                            <span class="name" @onclick='() => OpenEditDialog("Edytuj magazyn", warehouse.Id)'>@warehouse.Name</span>
+                            @if (warehouse.Description is not null)
                             {
-                                <span class="desc">@w.Description</span>
+                                <span class="desc">@warehouse.Description</span>
                             }
                         </td>
-                        <td><span class="symbol">@w.Symbol</span></td>
-                        <td>@w.Type</td>
-                        <td>@(w.Address ?? "—")</td>
-                        <td><span class="status @(w.IsActive ? "active" : "inactive")">@(w.IsActive ? "Aktywny" : "Nieaktywny")</span></td>
+                        <td><span class="symbol">@warehouse.Symbol</span></td>
+                        <td>@TypeLabel(warehouse.Type)</td>
+                        <td>@(warehouse.Address ?? "—")</td>
+                        <td><span class="status @(warehouse.IsActive ? "active" : "inactive")">@(warehouse.IsActive ? "Aktywny" : "Nieaktywny")</span></td>
                     </tr>
                 }
             </tbody>
@@ -47,14 +71,124 @@ else
 }
 
 @code {
-    // Dane przykładowe, do podmiany na dane z API (GET /api/warehouses - do zrobienia po stronie API).
-    private sealed record WarehouseRow(Guid Id, string Name, string Symbol, string Type, string? Address, string? Description, bool IsActive);
+    private IReadOnlyList<WarehouseDto>? _warehouses;
+    private AddWarehouseModel _formModel = new();
+    private string? _error;
+    private bool _isDialogOpen;
+    private string? _title;
+    private Guid? _editingId;
+    private readonly HashSet<Guid> _selectedIds = new();
 
-    private readonly List<WarehouseRow> _warehouses = new()
+    private bool AllSelected =>
+        _warehouses is { Count: > 0 } && _warehouses.All(w => _selectedIds.Contains(w.Id));
+
+    private void ToggleSelection(Guid id, bool isSelected)
     {
-        new(Guid.NewGuid(), "Główny", "GL-01", "Fizyczny", "ul. Magazynowa 12, 60-001 Poznań", "Magazyn centralny, wysyłki B2C", true),
-        new(Guid.NewGuid(), "Zwroty", "ZW-01", "Fizyczny", "ul. Magazynowa 12, 60-001 Poznań", "Obsługa zwrotów i reklamacji", true),
-        new(Guid.NewGuid(), "Poznań", "PO-01", "Fizyczny", "ul. Składowa 5, 61-001 Poznań", null, true),
-        new(Guid.NewGuid(), "Dropshipping", "DS-01", "Wirtualny", null, "Stany dostawcy zewnętrznego", false),
+        if (isSelected)
+        {
+            _selectedIds.Add(id);
+        }
+        else
+        {
+            _selectedIds.Remove(id);
+        }
+    }
+
+    private void ToggleAll(ChangeEventArgs e)
+    {
+        bool selectAll = (bool)e.Value!;
+
+        _selectedIds.Clear();
+
+        if (selectAll && _warehouses is not null)
+        {
+            foreach (WarehouseDto warehouse in _warehouses)
+            {
+                _selectedIds.Add(warehouse.Id);
+            }
+        }
+    }
+
+    private async Task Delete()
+    {
+        foreach(Guid id in _selectedIds)
+        {
+            await WarehousesApi.DeleteWarehouseAsync(id);
+        }
+        _selectedIds.Clear();
+        _warehouses = await WarehousesApi.GetAllAsync();
+    }
+
+    private void OpenAddDialog()
+    {
+        _editingId = null;
+        _formModel = new AddWarehouseModel();
+        _title = "Nowy magazyn";
+        _isDialogOpen = true;
+        
+    }
+    private async Task OpenEditDialog(string title, Guid id)
+    {
+        WarehouseDto? warehouse = await WarehousesApi.GetByIdAsync(id);
+
+        if (warehouse is null)
+        {
+            return;
+        }
+        _editingId = id;
+        _formModel = new AddWarehouseModel
+        {
+            Name = warehouse.Name,
+            Symbol = warehouse.Symbol,
+            Type = warehouse.Type,
+            IsActive = warehouse.IsActive,
+            Address = warehouse.Address,
+            Description = warehouse.Description
+        };
+
+        _isDialogOpen = true;
+        _title = title;
+        
+
+    }
+    private void ClosedDialog() => _isDialogOpen = false;
+
+    private async Task HandleSubmit(AddWarehouseModel model)
+    {
+        HttpResponseMessage response;
+        if(_editingId is null) {
+            response = await WarehousesApi.AddWarehouseAsync(model);
+        }
+        else{
+            response = await WarehousesApi.EditWarehouseAsync(model, _editingId.Value);
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return; 
+        }
+
+        ClosedDialog();
+        _warehouses = await WarehousesApi.GetAllAsync();
+    }
+
+    
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _warehouses = await WarehousesApi.GetAllAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Nie udało się pobrać magazynów. Sprawdź, czy API działa.";
+        }
+    }
+    private static string TypeLabel(string type) => type switch
+    {
+        "Physical" => "Fizyczny",
+        "Virtual" => "Wirtualny",
+        _ => type
     };
 }

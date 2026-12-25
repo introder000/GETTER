@@ -1,0 +1,62 @@
+﻿<EditForm Model="Model" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="grid">
+        <div class="field">
+            <label for="wh-name">Nazwa</label>
+            <InputText id="wh-name" class="input" @bind-Value="Model.Name" autocomplete="off" />
+            <ValidationMessage For="() => Model.Name" />
+        </div>
+
+        <div class="field">
+            <label for="wh-symbol">Symbol</label>
+            <InputText id="wh-symbol" class="input mono" @bind-Value="Model.Symbol" autocomplete="off" />
+            <ValidationMessage For="() => Model.Symbol" />
+        </div>
+
+        <div class="field">
+            <label for="wh-type">Typ</label>
+            <InputSelect id="wh-type" class="input" @bind-Value="Model.Type">
+                <option value="Physical">Fizyczny</option>
+                <option value="Virtual">Wirtualny</option>
+            </InputSelect>
+        </div>
+
+        <div class="field">
+            <span class="label">Status</span>
+            <label class="check">
+                <InputCheckbox @bind-Value="Model.IsActive" />
+                <span>Magazyn aktywny</span>
+            </label>
+        </div>
+
+        <div class="field full">
+            <label for="wh-address">Adres <span class="opt">(opcjonalnie)</span></label>
+            <InputText id="wh-address" class="input" @bind-Value="Model.Address" autocomplete="off" />
+            <ValidationMessage For="() => Model.Address" />
+        </div>
+
+        <div class="field full">
+            <label for="wh-description">Opis <span class="opt">(opcjonalnie)</span></label>
+            <InputTextArea id="wh-description" class="input area" rows="3" @bind-Value="Model.Description" />
+            <ValidationMessage For="() => Model.Description" />
+        </div>
+    </div>
+
+    <div class="actions">
+        <button type="button" class="btn secondary" @onclick="OnCancel">Anuluj</button>
+        <button type="submit" class="btn primary">Zapisz</button>
+    </div>
+</EditForm>
+
+@code {
+    
+    [Parameter, EditorRequired] public AddWarehouseModel Model { get; set; } = default!;
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback<AddWarehouseModel> OnSubmit { get; set; }
+
+    private Task HandleValidSubmit()
+    {
+        return OnSubmit.InvokeAsync(Model);
+    }
+}

@@ -1,19 +1,21 @@
-using GETTER.Application.Warehouses.CreateWarehouse;
+using GETTER.Application;
 using GETTER.Infrastructure;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 
 var connectionString = builder.Configuration.GetConnectionString("GetterDB")
     ?? throw new InvalidOperationException("Brak connection stringa 'GetterDB'.");
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
-builder.Services.AddScoped<CreateWarehouseCommandHandler>();
 
 var app = builder.Build();
 
@@ -34,3 +36,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+public partial class Program { }

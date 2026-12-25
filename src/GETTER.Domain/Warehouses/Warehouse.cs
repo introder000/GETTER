@@ -31,13 +31,19 @@ public sealed class Warehouse
             Guid.NewGuid(),
             ValidateName(name),
             symbol,
-            type,
+            type, 
             isActive,
             ValidateDescription(description),
             ValidateAddress(address)
             );
     }
 
+    public void Edit(string? name, string? description, string? address)
+    {
+        Name = ValidateName(name);
+        Description = ValidateDescription(description);
+        Address = ValidateAddress(address);
+    }
     public void Activate() => IsActive = true;
     public void Deactivate() => IsActive = false;
 

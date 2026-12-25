@@ -37,12 +37,14 @@ public class Result<T> : Result
         get
         {
             if (IsFail)
-                throw new InvalidOperationException("Cannot read Value of a failed result.");
+                throw new InvalidOperationException(
+                    "Cannot read Value of a failed result.");
 
             return _value!;
         }
     }
-    private Result(bool isSuccess, T? value, Error? error) : base(isSuccess, error)
+    private Result(bool isSuccess, T? value, Error? error) 
+        : base(isSuccess, error)
     {
         _value = value;
     }

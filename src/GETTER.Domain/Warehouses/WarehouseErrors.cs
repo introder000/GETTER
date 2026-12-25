@@ -28,5 +28,8 @@ namespace GETTER.Domain.Warehouses
         //Warehouse address
         public static readonly Error WarehouseAddressLength =
         new("Warehouse.Address.Length", "Warehouse address cannot exceed 200 characters.");
+
+        public static readonly Error WarehouseNotFound =
+        new("Warehouse.NotFound", "Warehouse was not found.");
     }
 }

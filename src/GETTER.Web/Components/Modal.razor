@@ -1,0 +1,21 @@
+﻿@if (IsOpen)
+{
+    <div class="overlay" @onclick="OnClose">
+        <div class="dialog" role="dialog" aria-modal="true" aria-label="@Title" @onclick:stopPropagation="true">
+            <header class="dialog-head">
+                <h2>@Title</h2>
+                <button type="button" class="close" aria-label="Zamknij" @onclick="OnClose">×</button>
+            </header>
+            <div class="dialog-body">
+                @ChildContent
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

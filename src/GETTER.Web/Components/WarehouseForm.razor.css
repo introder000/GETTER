@@ -1,0 +1,151 @@
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 150px;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+.field > label,
+.field > .label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.opt {
+    color: #6B6B75;
+    font-weight: 400;
+}
+
+.grid ::deep .input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    color-scheme: dark;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.grid ::deep .input:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.grid ::deep .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(142, 141, 255, 0.18);
+}
+
+.grid ::deep .input.invalid,
+.grid ::deep .input.valid.modified {
+    outline: none;
+}
+
+.grid ::deep .input.invalid {
+    border-color: #E5484D;
+}
+
+.grid ::deep .input.invalid:focus {
+    box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.18);
+}
+
+.grid ::deep .mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    text-transform: uppercase;
+}
+
+.grid ::deep .area {
+    height: auto;
+    min-height: 88px;
+    padding: 11px 14px;
+    line-height: 1.4;
+    resize: vertical;
+}
+
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.check ::deep input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+    color-scheme: dark;
+}
+
+.grid ::deep .validation-message {
+    color: #FF8C8F;
+    font-size: 12px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn {
+    height: 36px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.btn.primary {
+    border: 1px solid rgba(142, 141, 255, 0.28);
+    background: rgba(142, 141, 255, 0.12);
+    color: #C9C8FF;
+}
+
+.btn.primary:hover {
+    background: rgba(142, 141, 255, 0.2);
+}
+
+.btn.secondary {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: var(--muted);
+}
+
+.btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+}
+
+@media (max-width: 520px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}

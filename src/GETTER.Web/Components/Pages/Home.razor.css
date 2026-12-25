@@ -1,7 +1,6 @@
 .page-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
     margin: 20px 0 16px;
 }
@@ -125,4 +124,22 @@
     padding: 32px 0;
     color: #8A8A94;
     text-align: center;
+}
+
+.table th.select-col,
+.table td.select-col {
+    width: 48px;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: center;
+}
+
+.select-col input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+    color-scheme: dark;
+    vertical-align: middle;
+    cursor: pointer;
 }
